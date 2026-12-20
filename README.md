@@ -9,7 +9,7 @@
 |---|---|
 | **My notebook** | [`ML_Project.ipynb`](https://github.com/Thamil-DSci/Take-Home-Assessment_Hilton_121826/blob/main/ML_Project.ipynb) |
 | **Baseline (Kaggle)** | [Kaushik Majumder — *Credit Card Customer Churn Prediction*](https://www.kaggle.com/code/kaushikmajumder/credit-card-customer-churn-prediction/notebook) |
-| **Dataset** | [`BankChurners.csv`](BankChurners.csv) (in this repo; Kaggle "Credit Card customers" dataset) — 10,127 customers, 19 features, 16.1% churn |
+| **Dataset** | [`BankChurners.csv`](BankChurners.csv) (in this repo, Kaggle "Credit Card customers" dataset) — 10,127 customers, 19 features, 16.1% churn |
 
 ## Contents
 1. [Problem Selection](#1-problem-selection)
@@ -26,8 +26,8 @@
 1. Install dependencies: `pip install -r requirements.txt`
 2. `BankChurners.csv` is in this repo root — the Task 1 notebook reads it from the working folder.
 3. Open `ML_Project.ipynb` (Task 1) or `Hilton_TakeHome_Project_Task2.ipynb` (Task 2) and Run All.
-   - Note: the model-search cells in Task 1 take a long time; the A/B section at the end runs from the saved best parameters.
-   - Task 2 needs no input files; it creates `/tmp/flights/` itself.
+   - Note: the model-search cells in Task 1 take a long time, the A/B section at the end runs from the saved best parameters.
+   - Task 2 needs no input files, it creates `/tmp/flights/` itself.
 
 ---
 
@@ -41,7 +41,7 @@
 
 **Business problem.** The bank has seen a steep decline in credit card users. Credit cards earn the bank fee income (annual, balance-transfer, cash-advance, late-payment and foreign-transaction fees), so every customer who leaves is lost revenue. The bank wants to **identify customers who are likely to close their card** — and understand why — so it can act before they leave.
 
-**Why recall matters most.** A missed churner (false negative) is a lost customer; a false alarm (false positive) is only a wasted retention offer. The key metric is therefore **recall on churners**, with precision as a secondary concern.
+**Why recall matters most.** A missed churner (false negative) is a lost customer, a false alarm (false positive) is only a wasted retention offer. The key metric is therefore **recall on churners**, with precision as a secondary concern.
 
 > **Note:** This project was prepared for an interview evaluation. The Kaggle notebook is used purely as a published reference point for an A/B comparison, not as a critique of the author's work.
 
@@ -55,14 +55,14 @@
   train_test_split(X, y, test_size=0.3, random_state=7, stratify=y)
   ```
 - **7,088** training rows (1,139 churners) and **3,039** test rows (488 churners). Stratification keeps the 16.1% churn rate identical in both sets.
-- Model selection and tuning used **5-fold stratified cross-validation on the training set**; the test set was kept out of all fitting.
+- Model selection and tuning used **5-fold stratified cross-validation on the training set**, the test set was kept out of all fitting.
 
 ### Preprocessing & Pipeline
 | Step | Method | Details |
 |---|---|---|
 | **Missing values** | `KNNImputer(n_neighbors=5)` | "Unknown" in `Education_Level` (15%), `Marital_Status` (7%) and `Income_Category` (11%) is treated as missing and filled from the 5 most similar customers (Euclidean distance). Fitted on training data only. |
 | **Categorical encoding** | One-hot (`pd.get_dummies`, `drop_first=True`) | Categories are label-encoded for the imputer, mapped back to labels, then one-hot encoded (5 categorical columns → 15 dummies, 29 features in total). |
-| **Scaling** | `StandardScaler` | Zero mean, unit variance; fitted on training data only inside a scikit-learn `Pipeline`, so the same transformation is applied to test data without leakage. |
+| **Scaling** | `StandardScaler` | Zero mean, unit variance, fitted on training data only inside a scikit-learn `Pipeline`, so the same transformation is applied to test data without leakage. |
 | **Class imbalance** | `scale_pos_weight=10` | Each churner counts ~10× in the XGBoost loss — no rows discarded (under-sampling) or synthesised (SMOTE). |
 | **Features** | All 19 kept | Tree models can use features with weak *linear* correlation through non-linear effects and interactions. |
 
@@ -111,7 +111,7 @@ XGBClassifier(n_estimators=50, learning_rate=0.2, gamma=5, subsample=0.7, scale_
 | **Encoding** | One-hot (`pd.get_dummies`, `drop_first=True`) → 27 features |
 | **Scaling** | `RobustScaler` (IQR-based) on the 9 numeric columns |
 | **Class imbalance** | **Random under-sampling**: non-churners cut from 5,099 to 976, so the final model trains on **1,952 rows** |
-| **Model search** | 7 algorithms × 3 training sets (original, SMOTE, under-sampled), cross-validated on recall; top models tuned with `RandomizedSearchCV` |
+| **Model search** | 7 algorithms × 3 training sets (original, SMOTE, under-sampled), cross-validated on recall, top models tuned with `RandomizedSearchCV` |
 | **Selected model** | `GradientBoostingClassifier(n_estimators=700, max_depth=25, min_samples_leaf=15, min_samples_split=2, max_features='sqrt')` |
 | **Reported test result** | Accuracy 0.934 · Recall 0.960 · Precision 0.721 · F1 0.823 · ROC-AUC 0.991 |
 
@@ -173,8 +173,8 @@ Mean over 25 paired folds.
 |---|---|
 | **Test type** | One-sided **paired t-test** on the 25 per-fold differences, with the **Nadeau–Bengio correction** (CV folds share training data, so a plain t-test would overstate significance) |
 | **p-value (F1)** | **4.5 × 10⁻⁶** ($\alpha = 0.05$) |
-| **Result** | ✅ **Statistically significant** — $H_0$ rejected; my solution has a higher F1 score |
-| **Recall guardrail** | ✅ **Passed** — difference −0.45 pts (p = 0.74, not significant); lower 95% CI bound −1.89 pts stays inside the −2 pt margin |
+| **Result** | ✅ **Statistically significant** — $H_0$ rejected, my solution has a higher F1 score |
+| **Recall guardrail** | ✅ **Passed** — difference −0.45 pts (p = 0.74, not significant), lower 95% CI bound −1.89 pts stays inside the −2 pt margin |
 | **Other metrics** | Precision, PR-AUC, ROC-AUC and accuracy are all significantly higher (p < 0.001), better in 25 / 25 folds |
 
 <img width="1589" height="393" alt="A/B test results: difference per metric with 95% CI, and F1 and precision per fold" src="https://github.com/user-attachments/assets/9da9b4fb-4067-48dc-b5d8-499674ac6b61" />
@@ -195,7 +195,7 @@ My solution catches **the same churners** as the baseline with **far fewer false
 ### Strengths vs. Weaknesses
 | ✅ Strengths | ⚠️ Weaknesses |
 |---|---|
-| ~35% fewer wasted retention offers at the same recall | **Recall is not better** — slightly lower on average (−0.45 pts, not significant); the CI lower bound (−1.89 pts) is close to the 2-pt margin |
+| ~35% fewer wasted retention offers at the same recall | **Recall is not better** — slightly lower on average (−0.45 pts, not significant), the CI lower bound (−1.89 pts) is close to the 2-pt margin |
 | Significantly higher F1, precision, PR-AUC and accuracy in **all 25 folds** | **KNN imputation** adds a step at scoring time and treats category codes as numbers — a heuristic for nominal variables |
 | Uses all customers and all features — no data discarded | **Mild over-fitting:** train recall 1.00 vs ~0.95 on unseen data |
 | Smaller, faster model (50 trees vs 700 deep trees) and more stable across folds | **Tuned on recall only**, with the default 0.5 threshold rather than one chosen from business costs |
@@ -231,7 +231,7 @@ Everything is in one notebook: [`Hilton_TakeHome_Project_Task2.ipynb`](Hilton_Ta
 | Total flight records processed | **373,919** |
 | Bad ("dirty") records found and removed | **3,634** (0.97%) |
 | Clean records used for analysis | **370,285** |
-| Total runtime of the analysis phase | **4,395 ms** (about 4.4 seconds on the machine used for the submitted run; runtime varies by machine) |
+| Total runtime of the analysis phase | **4,395 ms** (about 4.4 seconds on the machine used for the submitted run, runtime varies by machine) |
 | Destination with the most passengers arriving | **Dhaka** (459,125 passengers) |
 | City with the **most** passengers remaining | **Buenos Aires** (+61,940) |
 | City with the **fewest** passengers remaining | **Beirut** (−52,793) |
@@ -305,7 +305,7 @@ The notebook shows these as a table (in seconds, and in hours:minutes) and as a 
 
 ### Step 5: Passenger balance for each city
 Every city starts at **0**. For every flight:
-- the **destination gains** the passengers on board;
+- the **destination gains** the passengers on board,
 - the **origin loses** the same number.
 
 So each city's result is simply **passengers arrived − passengers departed**.
@@ -343,7 +343,7 @@ At the end, the notebook compares Phase 2's results with what Phase 1 actually w
 | Numbered batch folders | Keeps the exact file names from the task without files overwriting each other |
 | Distance-based flight times | Makes the AVG and P95 results meaningful instead of random |
 | Remove dirty records rather than fill them in | Guessing missing values would distort the results |
-| Build one pandas table, then use `groupby` | Fast and simple; no slow row-by-row loops |
+| Build one pandas table, then use `groupby` | Fast and simple, no slow row-by-row loops |
 | Count everything during generation | Lets the notebook prove its own results are correct |
 | Fixed random seed (`SEED = 42`) | Re-running gives the same data (the month in the file names still changes each month) |
 
