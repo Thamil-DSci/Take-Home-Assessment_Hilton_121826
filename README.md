@@ -3,7 +3,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Thamil-DSci/Take-Home-Assessment_Hilton_121826/blob/main/ML_Project.ipynb)
 
-> **TL;DR** — My XGBoost solution catches the **same share of churners** as a published Kaggle solution (recall 0.953 vs 0.957, no significant difference) while raising **~35% fewer false alarms**. F1 improves from **0.848 → 0.886** (+4.5%, p = 4.5 × 10⁻⁶), and my model wins in **25 of 25** paired cross-validation folds.
+> **Summary** — My XGBoost solution catches the **same share of churners** as a published Kaggle solution (recall 0.953 vs 0.957, no significant difference) while raising **~35% fewer false alarms**. F1 improves from **0.848 → 0.886** (+4.5%, p = 4.5 × 10⁻⁶), and my model wins in **25 of 25** paired cross-validation folds.
 
 | | |
 |---|---|
