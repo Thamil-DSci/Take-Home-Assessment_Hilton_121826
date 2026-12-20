@@ -228,13 +228,13 @@ Everything is in one notebook: [`Hilton_TakeHome_Project_Task2.ipynb`](Hilton_Ta
 | What | Result |
 |---|---|
 | Files created | **5,000** JSON files |
-| Total flight records processed | **375,234** |
-| Bad ("dirty") records found and removed | **3,618** (0.96%) |
-| Clean records used for analysis | **371,616** |
-| Total runtime of the analysis phase | **~1,900 ms** (about 2 seconds) |
-| Destination with the most passengers arriving | **Nice** (459,520 passengers) |
-| City with the **most** passengers remaining | **Abuja** (+68,552) |
-| City with the **fewest** passengers remaining | **Bucharest** (−55,946) |
+| Total flight records processed | **373,919** |
+| Bad ("dirty") records found and removed | **3,634** (0.97%) |
+| Clean records used for analysis | **370,285** |
+| Total runtime of the analysis phase | **4,395 ms** (about 4.4 seconds on the machine used for the submitted run; runtime varies by machine) |
+| Destination with the most passengers arriving | **Dhaka** (459,125 passengers) |
+| City with the **most** passengers remaining | **Buenos Aires** (+61,940) |
+| City with the **fewest** passengers remaining | **Beirut** (−52,793) |
 | Self-checks passed | **8 / 8** ✅ |
 
 ---
@@ -251,22 +251,22 @@ The goal here was to make realistic-looking test data that the second phase can 
 
    | Field | Example |
    |---|---|
-   | `date` | `2026-09-17` |
+   | `date` | `2026-12-17` |
    | `origin_city` | `Abu Dhabi` |
    | `destination_city` | `San Diego` |
    | `flight_duration_secs` | `20738` |
    | `#_of_passengers_on_board` | `156` |
 
-4. **Added some "dirty" records on purpose.** About 0.5–1% of records (0.96% in this run) have one to three fields left empty (`null`), to test the cleaning step.
+4. **Added some "dirty" records on purpose.** About 0.5–1% of records (0.97% in this run) have one to three fields left empty (`null`), to test the cleaning step.
 5. **Saved the files.** Each file holds 50–100 flights leaving one city.
 
-**One problem I had to solve with the file names.** The task asks for names like `09-26-London-flights.json` (month-year, then city). But there are only up to 200 cities and one month, so at most 200 files can have different names. If I saved 5,000 files in one folder, most would overwrite each other. To fix this, I put the files into numbered folders (`batch_0001`, `batch_0002`, …). Each folder has one file per city, with the exact name the task asks for:
+**One problem I had to solve with the file names.** The task asks for names like `12-26-London-flights.json` (month-year, then city). But there are only up to 200 cities and one month, so at most 200 files can have different names. If I saved 5,000 files in one folder, most would overwrite each other. To fix this, I put the files into numbered folders (`batch_0001`, `batch_0002`, …). Each folder has one file per city, with the exact name the task asks for:
 
 ```
 /tmp/flights/
 ├── batch_0001/
-│   ├── 09-26-London-flights.json
-│   ├── 09-26-Paris-flights.json
+│   ├── 12-26-London-flights.json
+│   ├── 12-26-Paris-flights.json
 │   └── ...
 ├── batch_0002/
 │   └── ...
@@ -291,8 +291,8 @@ A record is "dirty" if **any** of its five fields is empty. I counted them, then
 The clean table is called **`df`**, and everything after this step uses it. I also set proper data types (whole numbers, dates, and a memory-saving type for city names).
 
 ### Step 3: Report the counts
-- Total records processed: **375,234**
-- Dirty records: **3,618** (0.96%)
+- Total records processed: **373,919**
+- Dirty records: **3,634** (0.97%)
 - Runtime: shown at the end, once all the steps are finished
 
 ### Step 4: Top 25 destinations — average and P95 flight time
@@ -310,8 +310,8 @@ Every city starts at **0**. For every flight:
 
 So each city's result is simply **passengers arrived − passengers departed**.
 
-- **Most passengers remaining:** Abuja, **+68,552** (more people flew in than out)
-- **Fewest passengers remaining:** Bucharest, **−55,946** (more people flew out than in)
+- **Most passengers remaining:** Buenos Aires, **+61,940** (more people flew in than out)
+- **Fewest passengers remaining:** Beirut, **−52,793** (more people flew out than in)
 
 **Why can the number be negative?** Because every city starts at 0, the balance is really the *net flow* of people, not a head-count. A negative number just means more people left that city than arrived.
 
@@ -325,8 +325,8 @@ At the end, the notebook compares Phase 2's results with what Phase 1 actually w
 
 | Check | Result |
 |---|---|
-| Records processed = records generated (375,234) | ✅ PASS |
-| Dirty records found = dirty records generated (3,618) | ✅ PASS |
+| Records processed = records generated (373,919) | ✅ PASS |
+| Dirty records found = dirty records generated (3,634) | ✅ PASS |
 | 5,000 files were created | ✅ PASS |
 | Every file has 50–100 records | ✅ PASS |
 | City pool size is between 100 and 200 (181) | ✅ PASS |
